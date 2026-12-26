@@ -10,6 +10,7 @@ namespace Server.Utils
     {
         public const int SaltSize = 24;
         public const int HashSize = 24;
+        public const int HashSize32 = 32;
         public const int Iterations = 50;
         public static byte[] GenerateSalt()
         {
@@ -20,7 +21,13 @@ namespace Server.Utils
             return salt;
         }
 
-        public static string HashPassword(string password, byte[] salt)
+        // [debug] 'Rfc2898DeriveBytes.Rfc2898DeriveBytes(string, byte[], int, HashAlgorithmName)' is obsolete:
+        //public static string HashPassword(string password, byte[] salt)
+        //{
+        //    Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(password, salt, Iterations, HashAlgorithmName.SHA1);
+        //    return Encoding.UTF8.GetString(pbkdf2.GetBytes(HashSize));
+        //}
+        public static string HashPassword2(string password, byte[] salt)
         {
             // [debug] 'Rfc2898DeriveBytes.Rfc2898DeriveBytes(string, byte[], int, HashAlgorithmName)' is obsolete:
             //         'The constructors on Rfc2898DeriveBytes are obsolete. Use the static Pbkdf2 method instead.'
@@ -44,9 +51,8 @@ namespace Server.Utils
 
             //using System.Security.Cryptography;
 
-            salt = RandomNumberGenerator.GetBytes(16);
             int iterations = 100_000;
-            int keyLength = HashSize;
+            int keyLength = HashSize32;
 
             byte[] key = Rfc2898DeriveBytes.Pbkdf2(
                 password,
@@ -54,7 +60,6 @@ namespace Server.Utils
                 iterations,
                 HashAlgorithmName.SHA256,
                 keyLength);
-            //return Encoding.UTF8.GetString(pbkdf2.GetBytes(HashSize));
             return Encoding.UTF8.GetString(key);
         }
     }

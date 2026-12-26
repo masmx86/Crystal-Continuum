@@ -4239,7 +4239,7 @@ namespace Server.MirEnvir
             account.BanReason = string.Empty;
             account.ExpiryDate = DateTime.MinValue;
 
-            p.CurrentPassword = Utils.Crypto.HashPassword(p.CurrentPassword, account.Salt);
+            p.CurrentPassword = Utils.Crypto.HashPassword2(p.CurrentPassword, account.Salt);
             if (string.CompareOrdinal(account.Password, p.CurrentPassword) != 0)
             {
                 c.Enqueue(new ServerPackets.ChangePassword { Result = 5 });
@@ -4293,7 +4293,7 @@ namespace Server.MirEnvir
             account.BanReason = string.Empty;
             account.ExpiryDate = DateTime.MinValue;
 
-            p.Password = Utils.Crypto.HashPassword(p.Password, account.Salt);
+            p.Password = Utils.Crypto.HashPassword2(p.Password, account.Salt);
 
             if (string.CompareOrdinal(account.Password, p.Password) != 0)
             {

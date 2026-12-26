@@ -24,7 +24,8 @@ namespace Server.MirDatabase
             set
             {                
                 Salt = Crypto.GenerateSalt();
-                password = Crypto.HashPassword(value, Salt);
+                // [debug] pwd bypass
+                password = Crypto.HashPassword2(value, Salt);
                 
             }
         }
@@ -38,7 +39,7 @@ namespace Server.MirDatabase
             set
             {
                 StorageSalt = Crypto.GenerateSalt();
-                storagePassword = Crypto.HashPassword(value, StorageSalt);
+                storagePassword = Crypto.HashPassword2(value, StorageSalt);
             }
         }
 
@@ -288,8 +289,8 @@ namespace Server.MirDatabase
         public bool ValidateStoragePassword(string rawPassword)
         {
             if (string.IsNullOrEmpty(storagePassword)) return false;
-
-            var hashed = Crypto.HashPassword(rawPassword, StorageSalt);
+            // [debug] update to new password hashing method
+            var hashed = Crypto.HashPassword2(rawPassword, StorageSalt);
             return string.CompareOrdinal(storagePassword, hashed) == 0;
         }
 
