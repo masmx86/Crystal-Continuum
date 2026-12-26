@@ -2,10 +2,15 @@
 using Client.MirScenes;
 using SlimDX;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Client.MirGraphics.Particles
@@ -17,7 +22,7 @@ namespace Client.MirGraphics.Particles
         public int Count = 0;
         public TimeSpan DrawFrameMS = TimeSpan.FromMilliseconds(50);
 
-        public int BaseIndex,  Duration;
+        public int BaseIndex, Duration;
         public long Start;
 
         public int CurrentFrame;
@@ -33,11 +38,11 @@ namespace Client.MirGraphics.Particles
             Size = Library.GetSize(index);
             Count = count;
             DrawFrameMS = TimeSpan.FromMilliseconds(50);
-          //  Delay = drawMS;
+            //  Delay = drawMS;
 
             Start = CMain.Time;
             NextFrame = Start + (Duration / Count) * (CurrentFrame + 1);
-            Duration =  drawMS * count;
+            Duration = drawMS * count;
         }
     }
 
@@ -107,8 +112,7 @@ namespace Client.MirGraphics.Particles
             if (Blend)
                 ImageInfo.Library.DrawBlend(ImageInfo.BaseIndex + ImageInfo.CurrentFrame, new Point(drawx, drawy), Color, true, BlendRate);
             else
-
-            ImageInfo.Library.Draw(ImageInfo.BaseIndex + ImageInfo.CurrentFrame, new Point(drawx, drawy), Color, true, BlendRate);
+                ImageInfo.Library.Draw(ImageInfo.BaseIndex + ImageInfo.CurrentFrame, new Point(drawx, drawy), Color, true, BlendRate);
         }
         public void ProcessImage()
         {
@@ -116,7 +120,7 @@ namespace Client.MirGraphics.Particles
 
             if (++ImageInfo.CurrentFrame >= ImageInfo.Count)
             {
-               
+
                 ImageInfo.CurrentFrame = 0;
 
                 ImageInfo.Start = CMain.Time + ImageInfo.Delay;
@@ -132,7 +136,7 @@ namespace Client.MirGraphics.Particles
             {
                 if (ImageInfo.Size.Height == 0 || ImageInfo.Size.Width == 0)
                     return;
-                
+
                 int xwidth = (int)(ImageInfo.Size.Width * (Math.Ceiling(Settings.ScreenWidth / (decimal)ImageInfo.Size.Width) + 2));
                 int ywidth = (int)(ImageInfo.Size.Height * (Math.Ceiling(Settings.ScreenHeight / (decimal)ImageInfo.Size.Height) + 2));
                 Vector2 xreset = new Vector2(xwidth, 0);
@@ -150,7 +154,23 @@ namespace Client.MirGraphics.Particles
             }
             catch (Exception e)
             {
-                throw e;
+                // [debug] Re-throwing caught exception changes stack information
+                // in .NET(C# and VB), rethrowing a caught exception explicitly (throw ex;)
+                // resets the stack trace to the current method and drops the call frames
+                // between the original failure and the catch block, which is why code analysis flags it as
+                // CA2200 ("Re-throwing caught exception changes stack information").
+
+                //How to keep your stack trace
+                //  • Inside a catch block:
+                //    Use bare throw; instead of throw ex;
+                //    so the original exception and call hierarchy stay intact.
+                //  • Outside a catch block(or across threads / async boundaries):
+                //    Capture with ExceptionDispatchInfo.Capture(ex) in the handler and call .Throw() where you actually want to rethrow it.
+                //  • When adding context:
+                //    Wrap the original exception as InnerException (throw new CustomException("...", ex);)
+                //    rather than overwriting it—just don't suppress CA2200 warnings to hide a throw ex;.
+                //throw e;
+                throw;
             }
         }
 

@@ -98,10 +98,10 @@ namespace AutoPatcherAdmin
             if (string.IsNullOrWhiteSpace(host) || host.Contains("://")) return host;
             string scheme = (protocol ?? "Ftp").ToLowerInvariant() switch
             {
-                "sftp"  => "sftp://",
-                "http"  => "http://",
+                "sftp" => "sftp://",
+                "http" => "http://",
                 "https" => "https://",
-                _       => "ftp://"
+                _ => "ftp://"
             };
             return scheme + host;
         }
@@ -184,12 +184,12 @@ namespace AutoPatcherAdmin
             {
                 return we.Status switch
                 {
-                    WebExceptionStatus.ConnectFailure        => "Could not connect to the server. Check the host address and that the server is running.",
-                    WebExceptionStatus.Timeout               => "Connection timed out. The server may be busy or unreachable.",
+                    WebExceptionStatus.ConnectFailure => "Could not connect to the server. Check the host address and that the server is running.",
+                    WebExceptionStatus.Timeout => "Connection timed out. The server may be busy or unreachable.",
                     WebExceptionStatus.NameResolutionFailure => "Host name could not be resolved. Check the host address.",
-                    WebExceptionStatus.ConnectionClosed      => "The server closed the connection unexpectedly.",
-                    WebExceptionStatus.ProtocolError         => $"Server returned an error: {we.Message}",
-                    _                                        => $"Network error: {we.Message}"
+                    WebExceptionStatus.ConnectionClosed => "The server closed the connection unexpectedly.",
+                    WebExceptionStatus.ProtocolError => $"Server returned an error: {we.Message}",
+                    _ => $"Network error: {we.Message}"
                 };
             }
             if (ex is DirectoryNotFoundException)
@@ -342,32 +342,33 @@ namespace AutoPatcherAdmin
                 : $"{elapsed.Seconds}s";
 
             var result = _compareResult;
-            int added    = result?.Added.Count    ?? 0;
-            int changed  = result?.Changed.Count  ?? 0;
-            int deleted  = result?.Deleted.Count  ?? 0;
+            int added = result?.Added.Count ?? 0;
+            int changed = result?.Changed.Count ?? 0;
+            int deleted = result?.Deleted.Count ?? 0;
             long origBytes = _lastPublishOriginalBytes;
             long compBytes = _lastPublishCompressedBytes;
-            int fileCount  = _lastPublishFileCount;
+            int fileCount = _lastPublishFileCount;
 
             Log($"Publish complete — {fileCount} files uploaded ({added} added, {changed} changed, {deleted} removed), time: {timeStr}");
 
             OnUi(() =>
             {
                 using var dlg = new PublishCompleteDialog(
-                    filesUploaded:   fileCount,
-                    added:           added,
-                    changed:         changed,
-                    removed:         Settings.AllowCleanUp ? deleted : 0,
-                    origBytes:       origBytes,
-                    compBytes:       compBytes,
+                    filesUploaded: fileCount,
+                    added: added,
+                    changed: changed,
+                    removed: Settings.AllowCleanUp ? deleted : 0,
+                    origBytes: origBytes,
+                    compBytes: compBytes,
                     showCompression: Settings.CompressFiles && origBytes > 0,
-                    timeElapsed:     timeStr);
+                    timeElapsed: timeStr);
                 dlg.ShowDialog(this);
 
                 ActionLabel.Text = "Publish complete.";
                 FileLabel.Text = string.Empty;
                 SpeedLabel.Text = string.Empty;
-                _compareResult = null;
+                // [debug] Cannot convert null literal to non-nullable reference type.
+                _compareResult = new PatchCompareResult(); // null;
                 UpdateSummaryLabels(null);
                 ClearPreviewGrid();
             });
@@ -459,11 +460,17 @@ namespace AutoPatcherAdmin
         {
             NewList = new List<FileInformation>();
 
-            string[] files = Directory.GetFiles(Settings.Client, "*.*" ,SearchOption.AllDirectories);
+            string[] files = Directory.GetFiles(Settings.Client, "*.*", SearchOption.AllDirectories);
 
             for (int i = 0; i < files.Length; i++)
             {
-                NewList.Add(GetFileInformation(files[i]));
+                // [debug] 添加判断条件来消除编译警告信息
+                if (!string.IsNullOrEmpty(files[i]))
+                {
+                    // [comment] Possible null reference argument for parameter 'item' in 'void List<FileInformation>.Add(FileInformation item)'.                    
+                    // [comment] File.Exists() will handle null or empty file path correctly
+                    NewList.Add(GetFileInformation(files[i]));
+                }
             }
         }
 
@@ -1020,7 +1027,7 @@ namespace AutoPatcherAdmin
 
             FileInfo info = new(fileName);
 
-            FileInformation file =  new()
+            FileInformation file = new()
             {
                 FileName = fileName.Remove(0, Settings.Client.Length).TrimStart('\\'),
                 Length = (int)info.Length,
@@ -1077,7 +1084,7 @@ namespace AutoPatcherAdmin
 
             // activeKeys  — files being compressed right now (at most ProcessorCount)
             // completedKeys — files that just finished; drained by the timer to turn green
-            var activeKeys  = new System.Collections.Concurrent.ConcurrentDictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+            var activeKeys = new System.Collections.Concurrent.ConcurrentDictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
             var completedKeys = new System.Collections.Concurrent.ConcurrentQueue<string>();
             int compressDone = 0;
             string completedStatus = Settings.CompressFiles ? "Compressed" : "Prepared";
@@ -1199,7 +1206,8 @@ namespace AutoPatcherAdmin
                 OnUi(() => MessageBox.Show(this, "Publish completed, but old-file cleanup failed:\r\n\r\n" + GetFriendlyError(ex), "Cleanup failed", MessageBoxButtons.OK, MessageBoxIcon.Warning));
             }
 
-            UploadList = null;
+            // [debug] Cannot convert null literal to non-nullable reference type.
+            UploadList = new Queue<FileInformation>(); // null;
             CompleteUpload();
         }
 
@@ -2175,7 +2183,7 @@ namespace AutoPatcherAdmin
         private void AMain_Load(object sender, EventArgs e)
         {
             ActionLabel.TextChanged += (_, _) => StatusActionLabel.Text = ActionLabel.Text;
-            FileLabel.TextChanged   += (_, _) => StatusFileLabel.Text   = FileLabel.Text;
+            FileLabel.TextChanged += (_, _) => StatusFileLabel.Text = FileLabel.Text;
 
             _statusConnectionLabel = new ToolStripStatusLabel
             {
