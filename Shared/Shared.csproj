@@ -30,9 +30,7 @@
     <LocalizationCatalogFile>$(MSBuildThisFileDirectory)LocalizationCatalog.g.cs</LocalizationCatalogFile>
   </PropertyGroup>
 
-  <Target Name="RunLocalizationScan"
-          BeforeTargets="CoreCompile"
-          Condition="'$(DesignTimeBuild)' != 'true' and '$(LocalizationScanEnabled)' != 'false' and Exists('$(LocalizationScanProject)')">
+  <Target Name="RunLocalizationScan" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true' and '$(LocalizationScanEnabled)' != 'false' and Exists('$(LocalizationScanProject)')">
     <!-- Build the scanner in this MSBuild session instead of spawning "dotnet run", so a solution
          build that also compiles the tool never has two processes writing its obj/bin. -->
     <MSBuild Projects="$(LocalizationScanProject)" Targets="Build" Properties="Configuration=Debug">
@@ -40,5 +38,9 @@
     </MSBuild>
     <Exec Command="dotnet &quot;@(LocalizationScanAssembly)&quot; &quot;$(MSBuildThisFileDirectory)..&quot; &quot;$(LocalizationCatalogFile)&quot;" />
   </Target>
+
+  <ItemGroup>
+    <PackageReference Include="MessagePack" Version="4.1.2" />
+  </ItemGroup>
 
 </Project>

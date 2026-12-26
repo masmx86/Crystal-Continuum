@@ -1,6 +1,8 @@
 ﻿using System.Drawing;
 using System.IO.Compression;
-using System.Runtime.Serialization.Formatters.Binary;
+// [debug] System.NotSupportedException: BinaryFormatter serialization and deserialization are disabled within this application
+//using System.Runtime.Serialization.Formatters.Binary;
+using MessagePack;
 
 public static class Functions
 {
@@ -435,22 +437,22 @@ public static class Functions
     public static byte[] SerializeToBytes<T>(T item)
     {
 #pragma warning disable SYSLIB0011
-        var formatter = new BinaryFormatter();
+        // [debug] System.NotSupportedException: BinaryFormatter serialization and deserialization are disabled within this application
+        //var formatter = new BinaryFormatter();
         using (var stream = new MemoryStream())
         {
-            formatter.Serialize(stream, item);
-            stream.Seek(0, SeekOrigin.Begin);
-#pragma warning restore SYSLIB0011
+            MessagePackSerializer.Serialize(stream, item);
             return stream.ToArray();
         }
     }
     public static object DeserializeFromBytes(byte[] bytes)
     {
 #pragma warning disable SYSLIB0011
-        var formatter = new BinaryFormatter();
+        // [debug] System.NotSupportedException: BinaryFormatter serialization and deserialization are disabled within this application
+        //var formatter = new BinaryFormatter();
         using (var stream = new MemoryStream(bytes))
         {
-            var deserialized = formatter.Deserialize(stream);
+            var deserialized = MessagePackSerializer.Deserialize<object>(stream);
 #pragma warning restore SYSLIB0011
             return deserialized;
         }

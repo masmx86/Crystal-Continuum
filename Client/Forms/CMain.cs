@@ -1,23 +1,34 @@
-﻿using System.ComponentModel;
-using System.Diagnostics;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
-using System.Drawing.Text;
-using System.Runtime.InteropServices;
-using System.Security;
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirScenes;
 using Client.MirSounds;
+using ServerPackets;
 using SlimDX.Direct3D9;
 using SlimDX.Windows;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Drawing.Text;
+using System.Runtime.InteropServices;
+//using System.Runtime.Serialization.Formatters.Binary;
+using MessagePack;
+using System.Security;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 using Font = System.Drawing.Font;
 
 namespace Client
 {
-    public partial class CMain : RenderForm
+    // [debug] System.NotSupportedException: BinaryFormatter serialization and deserialization are disabled within this application
+    // If you are targeting.NET 9 or newer, Microsoft completely removed the built-in BinaryFormatter implementation and its override flags.
+    // Since SlimDX only crashes here because RenderForm tries to load a default icon, you can bypass it
+    // by using a standard System.Windows.Forms.Form instead of inheriting from SlimDX.Windows.RenderForm.
+    //  • Change public partial class CMain : RenderForm to public partial class CMain : Form.
+    //  • If you use SlimDX's MessagePump.Run(form, mainLoop) in Program.cs, it works seamlessly with a standard Windows Form without needing RenderForm.
+    //public partial class CMain : RenderForm
+    public partial class CMain : Form
     {
         public static MirControl DebugBaseLabel, HintBaseLabel;
         public static MirLabel DebugTextLabel, HintTextLabel, ScreenshotTextLabel;
