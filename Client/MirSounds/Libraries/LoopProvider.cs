@@ -11,8 +11,9 @@ namespace Client.MirSounds.Libraries
     {
         public int Index { get; set; }
         public long ExpireTime { get; set; }
-
-        private WaveOutEvent outputDevice;
+        // [debug] WaveOutEvent is marked [Obsolete] in NAudio 3 and has been renamed to WaveOut
+        //private WaveOutEvent outputDevice;
+        private WaveOut outputDevice;
         private AudioFileReader audioFile;
 
         private int _unscaledVolume;
@@ -100,7 +101,9 @@ namespace Client.MirSounds.Libraries
                     {
                         outputDevice = new WaveOutEvent
                         {
-                            DesiredLatency = SoundManager.OutputLatency,
+                            // [debug] 'WaveOutEvent' does not contain a definition for 'DesiredLatency'
+                            //DesiredLatency = SoundManager.OutputLatency,
+                            BufferMilliseconds = SoundManager.OutputLatency,
                             NumberOfBuffers = SoundManager.OutputBufferCount
                         };
                         outputDevice.PlaybackStopped += OutputDevice_PlaybackStopped;

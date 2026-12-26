@@ -40,9 +40,14 @@ namespace Client.MirSounds.Libraries
                     var wholeFile = new List<float>((int)(audioFileReader.Length / 4));
                     var readBuffer = new float[audioFileReader.WaveFormat.SampleRate * audioFileReader.WaveFormat.Channels];
                     int samplesRead;
-                    while ((samplesRead = audioFileReader.Read(readBuffer, 0, readBuffer.Length)) > 0)
+                    // [debug] Argument 1: cannot convert from 'float[]' to 'byte[]'
+                    //while ((samplesRead = audioFileReader.Read(readBuffer, 0, readBuffer.Length)) > 0)
+                    //{
+                    //    wholeFile.AddRange(readBuffer.Take(samplesRead));
+                    //}
+                    while ((samplesRead = audioFileReader.Read(readBuffer.AsSpan())) > 0)
                     {
-                        wholeFile.AddRange(readBuffer.Take(samplesRead));
+                        wholeFile.AddRange(readBuffer.AsSpan(0, samplesRead)); // on .NET 8+
                     }
                     AudioData = wholeFile.ToArray();
                 }

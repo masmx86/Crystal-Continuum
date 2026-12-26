@@ -12,7 +12,9 @@ namespace Client.MirSounds
 
         private static Dictionary<int, LoopProvider> _loopingSounds = new Dictionary<int, LoopProvider>();
         private static LoopProvider _music;
-        private static WaveOutEvent _OneShots;
+        // [debug] WaveOutEvent is marked [Obsolete] in NAudio 3 and has been renamed to WaveOut
+        //private static WaveOutEvent _OneShots;
+        private static WaveOut _OneShots;
         private static MixingSampleProvider mixer;
         private static VolumeSampleProvider _effectsVolume;
 
@@ -82,7 +84,10 @@ namespace Client.MirSounds
             {
                 try
                 {
-                    if (resource is WaveOutEvent output) DisposeOutput(output);
+                    // [debug] WaveOutEvent is marked [Obsolete] in NAudio 3 and has been renamed to WaveOut
+                    //if (resource is WaveOutEvent output) DisposeOutput(output);
+                    //if (resource is WaveOutEvent output) DisposeOutput(output);
+                    if (resource is WaveOut output) DisposeOutput(output);
                     else resource?.Dispose();
                 }
                 catch (Exception ex) when (IsDeviceException(ex)) { }
@@ -95,7 +100,9 @@ namespace Client.MirSounds
                 System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         }
 
-        internal static void DisposeOutput(WaveOutEvent output)
+        // [debug] WaveOutEvent is marked [Obsolete] in NAudio 3 and has been renamed to WaveOut
+        //internal static void DisposeOutput(WaveOutEvent output)
+        internal static void DisposeOutput(WaveOut output)
         {
             try { output?.Dispose(); }
             catch (Exception ex) when (IsDeviceException(ex))
@@ -156,9 +163,13 @@ namespace Client.MirSounds
                 int sampleRate = 44100;
                 int channelCount = 2;
 
-                _OneShots = new WaveOutEvent
+                // [debug] WaveOutEvent is marked [Obsolete] in NAudio 3 and has been renamed to WaveOut
+                //_OneShots = new WaveOutEvent
+                _OneShots = new WaveOut
                 {
-                    DesiredLatency = OutputLatency,
+                    // [debug] 'WaveOutEvent' does not contain a definition for 'DesiredLatency'
+                    //DesiredLatency = OutputLatency,
+                    BufferMilliseconds = OutputLatency,
                     NumberOfBuffers = OutputBufferCount
                 };
                 _OneShots.PlaybackStopped += OneShots_PlaybackStopped;

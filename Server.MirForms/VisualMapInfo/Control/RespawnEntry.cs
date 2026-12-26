@@ -1,7 +1,8 @@
 ﻿using Microsoft.VisualBasic.PowerPacks;
-using Server.MirForms.VisualMapInfo.Class;
-using Server.MirEnvir;
 using Server.MirDatabase;
+using Server.MirEnvir;
+using Server.MirForms.VisualMapInfo.Class;
+using System.ComponentModel;
 
 namespace Server.MirForms.VisualMapInfo.Control
 {
@@ -26,6 +27,8 @@ namespace Server.MirForms.VisualMapInfo.Control
         public ushort RandomDelay;
 
         public ushort tempRange;
+        // [debug] Property 'Range' does not configure the code serialization for its property content
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ushort Range
         {
             get => (ushort)(tempRange);

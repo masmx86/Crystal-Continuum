@@ -14,6 +14,8 @@ namespace Server.Systems
 {
     public partial class GuildItemForm : Form
     {
+        // [debug] Property 'Guild' does not configure the code serialization for its property content
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public GuildObject Guild { get; set; }
         public string GuildName;
         public SMain main;
