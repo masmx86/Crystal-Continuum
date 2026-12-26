@@ -99,7 +99,9 @@ namespace Client.MirSounds.Libraries
 
                     if (outputDevice == null)
                     {
-                        outputDevice = new WaveOutEvent
+                        // [debug] 'WaveOutEvent' is obsolete: 'WaveOutEvent has been renamed to WaveOut. Use WaveOut instead.'
+                        //outputDevice = new WaveOutEvent
+                        outputDevice = new WaveOut
                         {
                             // [debug] 'WaveOutEvent' does not contain a definition for 'DesiredLatency'
                             //DesiredLatency = SoundManager.OutputLatency,
