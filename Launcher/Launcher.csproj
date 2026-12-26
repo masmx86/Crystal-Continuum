@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0-windows7.0</TargetFramework><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable><AssemblyName>Launcher</AssemblyName><RootNamespace>Launcher</RootNamespace><PlatformTarget>x64</PlatformTarget><BaseOutputPath>../Build/Launcher/</BaseOutputPath><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath><ApplicationIcon>MIR2.ICO</ApplicationIcon></PropertyGroup>
+<PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows7.0</TargetFramework><UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>disable</Nullable><AssemblyName>Launcher</AssemblyName><RootNamespace>Launcher</RootNamespace><PlatformTarget>x64</PlatformTarget><BaseOutputPath>../Build/Launcher/</BaseOutputPath><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath><ApplicationIcon>MIR2.ICO</ApplicationIcon></PropertyGroup>
 <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
   <OutputPath>../Build/Launcher/Debug\</OutputPath>
 </PropertyGroup>
@@ -7,7 +7,7 @@
   <OutputPath>../Build/Launcher/Release\</OutputPath>
   <PublishProfile Condition="'$(PublishProfile)' == ''">win-x64</PublishProfile>
 </PropertyGroup>
-<ItemGroup><PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40"/></ItemGroup>
+<ItemGroup><PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" /></ItemGroup>
 <ItemGroup>
   <Compile Remove="RuntimeAcquisition/**/*.cs" />
 </ItemGroup>
@@ -27,8 +27,7 @@
     <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
   </ItemGroup>
 </Target>
-<Target Name="PackageReleaseLauncher" AfterTargets="Build"
-        Condition="'$(Configuration)' == 'Release' and '$(PublishProfile)' == 'win-x64' and '$(DesignTimeBuild)' != 'true' and '$(_IsPublishing)' != 'true'">
+<Target Name="PackageReleaseLauncher" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(PublishProfile)' == 'win-x64' and '$(DesignTimeBuild)' != 'true' and '$(_IsPublishing)' != 'true'">
   <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" Properties="NoBuild=true;BuildProjectReferences=false" />
 </Target>
 </Project>

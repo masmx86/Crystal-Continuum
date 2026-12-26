@@ -112,6 +112,9 @@
     <Compile Update="Systems\MonsterBindingForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="Systems\MonsterRarityForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="Systems\MonsterTunerForm.cs">
       <SubType>Form</SubType>
     </Compile>
